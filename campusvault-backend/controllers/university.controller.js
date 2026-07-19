@@ -5,7 +5,7 @@ import University from "../models/universty.model.js";
 export const getAllUniversities = async (req,res)=>{
 
     try{
-        const universities = await University.find({}, 'name_id');
+        const universities = await University.find({}, 'name _id');
         if(!universities){
             return res.status(400).json({
                 success: false,
