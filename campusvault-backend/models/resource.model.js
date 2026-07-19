@@ -6,7 +6,7 @@ const resourceSchema = new mongoose.Schema(
     description: { type: String },
     type: { 
       type: String, 
-      enum: ['note', 'paper', 'syllabus', 'recorded_lecture'], 
+      enum: ['notes', 'paper', 'syllabus', 'recorded_lecture, note'], 
       required: true 
     },
     fileUrl: { type: String, required: true }, // Cloudinary or mock upload URL

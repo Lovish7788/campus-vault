@@ -4,6 +4,7 @@ import cors from 'cors';
 import dbConnect from './config/dbConnect.config.js';
 import authRouter from './routes/auth.routes.js';
 import universityRouter from './routes/university.routes.js';
+import resourceRouter from './routes/resource.routes.js';
 import connectCloudinary from './config/cloudinary.config.js';
 dotenv.config();
 
@@ -16,10 +17,13 @@ connectCloudinary()
 app.use(cors(
     
 ));
+// Routes
 app.use(express.json());
 app.use('/api/auth', authRouter);
 app.use('/api/university', universityRouter);
-// Routes
+app.use('/api/resource', resourceRouter)
+
+// root route
 app.get('/', (req, res) => {
     res.json({
         success: true,
