@@ -6,6 +6,7 @@ import authRouter from './routes/auth.routes.js';
 import universityRouter from './routes/university.routes.js';
 import resourceRouter from './routes/resource.routes.js';
 import marketplaceRouter from './routes/marketPlace.routes.js';
+import lostfoundRouter from './routes/lostfound.routes.js';
 import connectCloudinary from './config/cloudinary.config.js';
 dotenv.config();
 
@@ -16,7 +17,7 @@ const PORT = process.env.PORT || 5000;
 dbConnect();
 connectCloudinary()
 app.use(cors(
-    
+
 ));
 // Routes
 app.use(express.json());
@@ -24,7 +25,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/university', universityRouter);
 app.use('/api/resource', resourceRouter);
 app.use('/api/marketplace', marketplaceRouter)
-
+app.use('/api/lostfound', lostfoundRouter)
 // root route
 app.get('/', (req, res) => {
     res.json({
