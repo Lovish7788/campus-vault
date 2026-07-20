@@ -5,6 +5,7 @@ import dbConnect from './config/dbConnect.config.js';
 import authRouter from './routes/auth.routes.js';
 import universityRouter from './routes/university.routes.js';
 import resourceRouter from './routes/resource.routes.js';
+import marketplaceRouter from './routes/marketPlace.routes.js';
 import connectCloudinary from './config/cloudinary.config.js';
 dotenv.config();
 
@@ -21,7 +22,8 @@ app.use(cors(
 app.use(express.json());
 app.use('/api/auth', authRouter);
 app.use('/api/university', universityRouter);
-app.use('/api/resource', resourceRouter)
+app.use('/api/resource', resourceRouter);
+app.use('/api/marketplace', marketplaceRouter)
 
 // root route
 app.get('/', (req, res) => {
