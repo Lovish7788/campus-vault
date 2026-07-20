@@ -7,6 +7,9 @@ import universityRouter from './routes/university.routes.js';
 import resourceRouter from './routes/resource.routes.js';
 import marketplaceRouter from './routes/marketPlace.routes.js';
 import lostfoundRouter from './routes/lostfound.routes.js';
+import noticeRouter from './routes/notice.routes.js';
+import paymentRouter from './routes/payment.routes.js';
+import dashboardRouter from './routes/dashboard.routes.js';
 import connectCloudinary from './config/cloudinary.config.js';
 dotenv.config();
 
@@ -26,6 +29,9 @@ app.use('/api/university', universityRouter);
 app.use('/api/resource', resourceRouter);
 app.use('/api/marketplace', marketplaceRouter)
 app.use('/api/lostfound', lostfoundRouter)
+app.use('/api/notice', noticeRouter)
+app.use('/api/payment', paymentRouter)
+app.use('/api/dashboard', dashboardRouter);
 // root route
 app.get('/', (req, res) => {
     res.json({
