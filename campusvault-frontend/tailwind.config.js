@@ -5,12 +5,24 @@ module.exports = {
     extend: {
       colors: {
         brand: {
-          50: "#eef2ff",
-          100: "#e0e7ff",
-          500: "#4f46e5",
-          600: "#4338ca",
-          700: "#3730a3",
+          50: "#EFF6FF",
+          100: "#DCEEFF",
+          200: "#B5DBFF",
+          400: "#4FA8F7",
+          500: "#2E9BF5",
+          600: "#1D82DB",
+          700: "#1667AF",
         },
+        ink: "#14213D",
+        accent: {
+          pink: "#FF6FA0",
+          "pink-dark": "#B23A63",
+        },
+      },
+      fontFamily: {
+        display: ["Sora", "sans-serif"],
+        body: ["Inter", "sans-serif"],
+        mono: ["JetBrains Mono", "monospace"],
       },
     },
   },

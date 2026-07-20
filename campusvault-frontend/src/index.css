@@ -3,5 +3,16 @@
 @tailwind utilities;
 
 body {
-  @apply bg-gray-50 text-gray-900;
+  @apply bg-gray-50 text-gray-900 font-body;
+}
+
+h1, h2, h3, .font-display {
+  font-family: "Sora", sans-serif;
+}
+
+/* Signature motif: a loose scatter of "punch holes", like a page torn from a
+   notebook. Used behind hero/CTA sections instead of generic dot confetti. */
+.notebook-holes {
+  background-image: radial-gradient(circle, #B5DBFF 2px, transparent 2px);
+  background-size: 28px 28px;
 }
