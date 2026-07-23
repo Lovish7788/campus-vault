@@ -6,6 +6,19 @@ import StatCard from "../components/StatCard";
 import ResourceCard from "../components/ResourceCard";
 import Loader from "../components/Loader";
 
+const RECENT_NOTICES = [
+  {
+    title: "Library extended hours for exams",
+    type: "Announcement",
+    body: "The central library stays open till 11:30 PM this week.",
+  },
+  {
+    title: "Sports fest registration opens",
+    type: "Event",
+    body: "Register before Friday evening for the campus athletics meet.",
+  },
+];
+
 function StudentDashboard({ user }) {
   const [recent, setRecent] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -70,6 +83,28 @@ function StudentDashboard({ user }) {
             ))}
           </div>
         )}
+      </div>
+
+      <div className="mt-10 p-5 bg-white border border-gray-100 shadow-sm rounded-2xl">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-display font-semibold">Latest campus notices</h2>
+          <Link to="/app/notices" className="text-sm font-medium text-brand-600">
+            View board
+          </Link>
+        </div>
+        <div className="mt-4 space-y-3">
+          {RECENT_NOTICES.map((notice) => (
+            <div key={notice.title} className="p-3 rounded-xl bg-brand-50">
+              <div className="flex items-center gap-2">
+                <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-brand-700">
+                  {notice.type}
+                </span>
+              </div>
+              <p className="mt-2 text-sm font-semibold">{notice.title}</p>
+              <p className="mt-1 text-sm text-ink/60">{notice.body}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

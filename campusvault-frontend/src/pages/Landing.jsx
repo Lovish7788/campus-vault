@@ -72,9 +72,12 @@ export default function Landing() {
     <div className="overflow-hidden font-body text-ink">
       {/* Top nav */}
       <header className="flex items-center justify-between max-w-6xl px-6 py-6 mx-auto">
-        <span className="text-xl font-display font-bold text-ink">
-          Campus<span className="text-brand-500">Vault</span>
-        </span>
+        <div className="flex items-center gap-2 text-xl font-display font-bold text-ink">
+          <img src="/logo-vector.png" alt="CampusVault logo" className="w-8 h-8 rounded-full" />
+          <span>
+            Campus<span className="text-brand-500">Vault</span>
+          </span>
+        </div>
         <nav className="items-center hidden gap-8 text-sm font-medium md:flex text-ink/70">
           <a href="#resources" className="hover:text-ink">Browse resources</a>
           <a href="#universities" className="hover:text-ink">For universities</a>
@@ -138,7 +141,7 @@ export default function Landing() {
           <div className="relative flex items-center justify-center h-80 md:h-96">
             <HoleRing radius={150} count={14} />
             <div className="relative flex items-center justify-center bg-brand-500 rounded-full w-60 h-60 md:w-72 md:h-72">
-              <span className="text-6xl font-display font-bold text-white/90">CV</span>
+              <img src="/logo.png" alt="CampusVault" className="object-contain w-40 h-40 rounded-full bg-white/90 p-3 md:w-48 md:h-48" />
             </div>
             <div className="absolute px-4 py-3 -translate-x-1/2 bg-white shadow-lg -bottom-2 left-1/2 md:left-0 md:translate-x-0 rounded-xl">
               <p className="font-mono text-[11px] text-brand-600">CSE304 · Notes</p>
@@ -210,12 +213,12 @@ export default function Landing() {
               resources your students actually use — all from one
               white-labeled dashboard built for your campus.
             </p>
-            <a
-              href="#"
+            <Link
+              to="/register"
               className="inline-block px-6 py-3 mt-6 text-sm font-semibold text-white rounded-full bg-brand-500 hover:bg-brand-600"
             >
               Request a campus demo
-            </a>
+            </Link>
           </div>
         </div>
       </section>
@@ -287,7 +290,9 @@ export default function Landing() {
               <ul className="mt-3 space-y-2 text-sm text-ink/50">
                 {col.links.map((l) => (
                   <li key={l}>
-                    <a href="#" className="hover:text-ink">{l}</a>
+                    <Link to="/register" className="hover:text-ink">
+                      {l}
+                    </Link>
                   </li>
                 ))}
               </ul>
