@@ -15,6 +15,8 @@ import Wishlist from "./pages/Wishlist";
 import Notifications from "./pages/Notifications";
 import Profile from "./pages/Profile";
 import AdminModeration from "./pages/AdminModeration";
+import Marketplace from "./pages/Marketplace";
+import Notices from "./pages/Notices";
 
 function App() {
   return (
@@ -42,6 +44,9 @@ function App() {
             <Route path="lost-found" element={<LostFound />} />
             <Route path="wishlist" element={<Wishlist />} />
             <Route path="notifications" element={<Notifications />} />
+            <Route path="marketplace" element={<Marketplace />} />
+            <Route path="marketplace/new" element={<Marketplace />} />
+            <Route path="notices" element={<Notices />} />
             <Route path="profile" element={<Profile />} />
             <Route
               path="moderation"

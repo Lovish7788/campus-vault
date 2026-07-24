@@ -10,6 +10,8 @@ const STUDENT_LINKS = [
   { to: "/app/lost-found", label: "Lost & found" },
   { to: "/app/wishlist", label: "Wishlist" },
   { to: "/app/notifications", label: "Notifications" },
+  { to: "/app/marketplace", label: "Marketplace" },
+  { to: "/app/notices", label: "Notice board" },
   { to: "/app/profile", label: "Profile" },
 ];
 
@@ -18,6 +20,8 @@ const ADMIN_LINKS = [
   { to: "/app/moderation", label: "Moderation queue" },
   { to: "/app/browse", label: "Browse resources" },
   { to: "/app/upload", label: "Upload official resource" },
+  { to: "/app/marketplace", label: "Marketplace" },
+  { to: "/app/notices", label: "Notice board" },
   { to: "/app/profile", label: "Profile" },
 ];
 
@@ -35,8 +39,11 @@ export default function AppShell() {
     <div className="flex min-h-screen bg-gray-50">
       <aside className="flex flex-col justify-between w-56 px-4 py-6 bg-white border-r border-gray-100">
         <div>
-          <NavLink to="/" className="block px-2 mb-2 text-lg font-display font-bold">
-            Campus<span className="text-brand-500">Vault</span>
+          <NavLink to="/" className="flex items-center gap-2 px-2 mb-2 text-lg font-display font-bold">
+            <img src="/logo-vector.png" alt="CampusVault logo" className="w-8 h-8 rounded-full" />
+            <span>
+              Campus<span className="text-brand-500">Vault</span>
+            </span>
           </NavLink>
           {isDemoMode() && (
             <p className="px-2 mb-6 text-[11px] font-mono text-accent-pink-dark">

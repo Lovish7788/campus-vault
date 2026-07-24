@@ -21,9 +21,10 @@ export default function Login() {
     <div className="relative flex items-center justify-center min-h-screen px-4 notebook-holes">
       <Link
         to="/"
-        className="absolute text-sm font-medium top-6 left-6 text-ink/50 hover:text-ink"
+        className="absolute flex items-center gap-2 text-sm font-medium top-6 left-6 text-ink/50 hover:text-ink"
       >
-        ← CampusVault
+        <img src="/logo-vector.png" alt="CampusVault logo" className="w-6 h-6 rounded-full" />
+        <span>← CampusVault</span>
       </Link>
       <div className="relative z-10 w-full max-w-sm p-8 bg-white shadow-sm rounded-3xl">
         <h1 className="mb-1 text-2xl font-display font-bold text-center">Welcome back</h1>
