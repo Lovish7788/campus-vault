@@ -41,7 +41,7 @@ export const createReport = async (req, res) => {
             description,
             type,
             category,
-            imageUrl: imageUrl || undefined,
+            itemImage: imageUrl || undefined,
             location,
             reportedBy: req.user._id,
             university: req.user.university._id,
@@ -86,7 +86,7 @@ export const getReports = async (req, res) => {
 
         if (type) query.type = type
 
-        const reports = await LostFound.find(query).populate('reportBy', 'name email')
+        const reports = await LostFound.find(query).populate('reportedBy', 'name email')
             .sort({ createdAt: -1 });
 
         return res.status(200).json({

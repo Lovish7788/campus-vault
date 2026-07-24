@@ -1,49 +1,52 @@
-import React, { useMemo, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-
-const INITIAL_ITEMS = [
-  {
-    id: 1,
-    title: "Mechanical keyboard",
-    price: 1800,
-    category: "Electronics",
-    condition: "Like new",
-    location: "Hostel Block A",
-    description: "Compact 75% keyboard with brown switches, perfect for coding sessions.",
-    image: "/logo-vector.png",
-  },
-  {
-    id: 2,
-    title: "Chemistry lab manual",
-    price: 350,
-    category: "Books",
-    condition: "Good",
-    location: "Library plaza",
-    description: "Semester 4 lab manual with solved exercises and diagrams.",
-    image: "/logo-vector.png",
-  },
-  {
-    id: 3,
-    title: "Study table",
-    price: 2200,
-    category: "Furniture",
-    condition: "Fair",
-    location: "North hostel",
-    description: "Foldable study table with storage shelf and caster wheels.",
-    image: "/logo-vector.png",
-  },
-];
+import { getActiveListings, createListing } from "../api/marketplace";
+import Loader from "../components/Loader";
 
 const CATEGORIES = ["All", "Books", "Electronics", "Furniture", "Accessories"];
+
+const MAP_CATEGORY_TO_BACKEND = {
+  "Books": "textbook",
+  "Electronics": "electronics",
+  "Furniture": "furniture",
+  "Accessories": "clothing" // maps to clothing/other schema enums
+};
+
+const MAP_CONDITION_TO_BACKEND = {
+  "Like new": "like_new",
+  "Good": "good",
+  "Fair": "fair"
+};
+
+const MAP_CATEGORY_TO_FRONTEND = {
+  "textbook": "Books",
+  "electronics": "Electronics",
+  "furniture": "Furniture",
+  "clothing": "Accessories",
+  "other": "Accessories"
+};
+
+const MAP_CONDITION_TO_FRONTEND = {
+  "new": "Like new",
+  "like_new": "Like new",
+  "good": "Good",
+  "fair": "Fair"
+};
 
 export default function Marketplace() {
   const { user } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const isNewPost = location.pathname.endsWith("/new");
-  const [items, setItems] = useState(INITIAL_ITEMS);
+  
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
+  
   const [form, setForm] = useState({
     title: "",
     price: "",
@@ -52,18 +55,45 @@ export default function Marketplace() {
     location: "",
     description: "",
   });
+  
+  const [file, setFile] = useState(null);
   const [preview, setPreview] = useState("");
 
-  const filteredItems = useMemo(() => {
-    return items.filter((item) => {
-      const matchesSearch = `${item.title} ${item.description}`
-        .toLowerCase()
-        .includes(search.toLowerCase());
-      const matchesCategory =
-        category === "All" || item.category === category;
-      return matchesSearch && matchesCategory;
-    });
-  }, [category, items, search]);
+  // Fetch active items from backend
+  useEffect(() => {
+    if (isNewPost) return;
+    
+    let ignore = false;
+    setLoading(true);
+    setError("");
+
+    async function load() {
+      try {
+        const { data } = await getActiveListings({
+          search: search || undefined,
+          category: category === "All" ? undefined : MAP_CATEGORY_TO_BACKEND[category],
+        });
+        if (!ignore) {
+          setItems(data?.data || []);
+        }
+      } catch (err) {
+        if (!ignore) {
+          setItems([]);
+          setError(err.response?.data?.message || "Failed to load marketplace items.");
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    }
+
+    const t = setTimeout(load, 300); // debounce API requests
+    return () => {
+      ignore = true;
+      clearTimeout(t);
+    };
+  }, [search, category, isNewPost]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -71,35 +101,51 @@ export default function Marketplace() {
   };
 
   const handleImage = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const selectedFile = e.target.files?.[0];
+    if (!selectedFile) return;
+    setFile(selectedFile);
     const reader = new FileReader();
     reader.onload = () => setPreview(reader.result);
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(selectedFile);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const newItem = {
-      id: Date.now(),
-      title: form.title,
-      price: Number(form.price) || 0,
-      category: form.category,
-      condition: form.condition,
-      location: form.location,
-      description: form.description,
-      image: preview || "/logo-vector.png",
-    };
-    setItems((prev) => [newItem, ...prev]);
-    setForm({
-      title: "",
-      price: "",
-      category: "Electronics",
-      condition: "Good",
-      location: "",
-      description: "",
-    });
-    setPreview("");
+    setSubmitting(true);
+    setError("");
+    
+    try {
+      const formData = new FormData();
+      formData.append("title", form.title);
+      formData.append("price", form.price);
+      formData.append("category", MAP_CATEGORY_TO_BACKEND[form.category] || form.category);
+      formData.append("condition", MAP_CONDITION_TO_BACKEND[form.condition] || form.condition);
+      formData.append("location", form.location);
+      formData.append("description", form.description);
+      if (file) {
+        formData.append("images", file);
+      }
+
+      await createListing(formData);
+      
+      setForm({
+        title: "",
+        price: "",
+        category: "Electronics",
+        condition: "Good",
+        location: "",
+        description: "",
+      });
+      setPreview("");
+      setFile(null);
+      
+      // Redirect to browse view
+      navigate("/app/marketplace");
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to publish listing.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -132,6 +178,12 @@ export default function Marketplace() {
           </Link>
         </div>
       </div>
+
+      {error && (
+        <div className="p-3 mt-4 text-sm rounded-lg text-accent-pink-dark bg-accent-pink/10">
+          {error}
+        </div>
+      )}
 
       <div className="grid gap-6 mt-8 lg:grid-cols-[1.2fr_0.8fr]">
         {isNewPost ? (
@@ -230,9 +282,10 @@ export default function Marketplace() {
               </div>
               <button
                 type="submit"
-                className="px-5 py-2.5 text-sm font-semibold text-white rounded-full bg-brand-500 hover:bg-brand-600"
+                disabled={submitting}
+                className="px-5 py-2.5 text-sm font-semibold text-white rounded-full bg-brand-500 hover:bg-brand-600 disabled:opacity-60"
               >
-                Publish listing
+                {submitting ? "Publishing listing..." : "Publish listing"}
               </button>
             </form>
           </div>
@@ -257,29 +310,42 @@ export default function Marketplace() {
                 ))}
               </select>
             </div>
-            {filteredItems.length === 0 ? (
+            
+            {loading ? (
+              <Loader />
+            ) : items.length === 0 ? (
               <div className="p-8 text-center bg-white border border-gray-100 shadow-sm rounded-2xl text-ink/50">
                 No listings match that search yet.
               </div>
             ) : (
               <div className="grid gap-4 md:grid-cols-2">
-                {filteredItems.map((item) => (
-                  <div key={item.id} className="overflow-hidden bg-white border border-gray-100 shadow-sm rounded-2xl">
-                    <img src={item.image} alt={item.title} className="object-cover w-full h-36" />
-                    <div className="p-4">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-base font-semibold">{item.title}</h3>
-                        <span className="text-sm font-semibold text-brand-600">₹{item.price}</span>
-                      </div>
-                      <p className="mt-2 text-sm text-ink/60">{item.description}</p>
-                      <div className="flex flex-wrap gap-2 mt-3 text-xs font-medium text-ink/50">
-                        <span className="rounded-full bg-brand-50 px-2.5 py-1">{item.category}</span>
-                        <span className="rounded-full bg-gray-100 px-2.5 py-1">{item.condition}</span>
-                        <span className="rounded-full bg-gray-100 px-2.5 py-1">{item.location}</span>
+                {items.map((item) => {
+                  const imageUrl = item.images && item.images.length > 0 ? item.images[0] : "/logo-vector.png";
+                  return (
+                    <div key={item._id} className="overflow-hidden bg-white border border-gray-100 shadow-sm rounded-2xl">
+                      <img src={imageUrl} alt={item.title} className="object-cover w-full h-36" />
+                      <div className="p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="text-base font-semibold">{item.title}</h3>
+                          <span className="text-sm font-semibold text-brand-600">₹{item.price}</span>
+                        </div>
+                        <p className="mt-2 text-sm text-ink/60">{item.description}</p>
+                        <div className="flex flex-wrap gap-2 mt-3 text-xs font-medium text-ink/50">
+                          <span className="rounded-full bg-brand-50 px-2.5 py-1">
+                            {MAP_CATEGORY_TO_FRONTEND[item.category] || item.category}
+                          </span>
+                          <span className="rounded-full bg-gray-100 px-2.5 py-1">
+                            {MAP_CONDITION_TO_FRONTEND[item.condition] || item.condition}
+                          </span>
+                          <span className="rounded-full bg-gray-100 px-2.5 py-1">{item.location}</span>
+                        </div>
+                        <p className="mt-3 text-xs text-ink/40">
+                          Seller: {item.seller?.name || "Anonymous student"} ({item.seller?.email || ""})
+                        </p>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -305,3 +371,4 @@ export default function Marketplace() {
     </div>
   );
 }
+

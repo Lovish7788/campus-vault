@@ -13,7 +13,7 @@ const api = axios.create({
 
 // Attach the JWT (if we have one) to every outgoing request
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("cv_token");
+  const token = sessionStorage.getItem("cv_token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

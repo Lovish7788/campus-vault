@@ -11,7 +11,7 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem("cv_user");
+    const saved = sessionStorage.getItem("cv_user");
     return saved ? JSON.parse(saved) : null;
   });
   const [loading, setLoading] = useState(false);
@@ -55,20 +55,39 @@ export function AuthProvider({ children }) {
   };
 
   const logout = () => {
-    localStorage.removeItem("cv_token");
-    localStorage.removeItem("cv_user");
+    sessionStorage.removeItem("cv_token");
+    sessionStorage.removeItem("cv_user");
     setUser(null);
   };
 
   const persistSession = (data) => {
-    localStorage.setItem("cv_token", data.token);
-    localStorage.setItem("cv_user", JSON.stringify(data.user));
+    sessionStorage.setItem("cv_token", data.token);
+    sessionStorage.setItem("cv_user", JSON.stringify(data.user));
     setUser(data.user);
+  };
+
+  const updateUser = (newData) => {
+    const updated = { ...user, ...newData };
+    sessionStorage.setItem("cv_user", JSON.stringify(updated));
+    setUser(updated);
+  };
+
+  const syncProfile = async () => {
+    if (isDemoMode()) return;
+    try {
+      const { data } = await api.get("/auth/me");
+      if (data.success && data.user) {
+        setUser(data.user);
+        sessionStorage.setItem("cv_user", JSON.stringify(data.user));
+      }
+    } catch (err) {
+      console.warn("Failed to sync profile with backend:", err.message);
+    }
   };
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, error, register, login, logout }}
+      value={{ user, loading, error, register, login, logout, updateUser, syncProfile }}
     >
       {children}
     </AuthContext.Provider>

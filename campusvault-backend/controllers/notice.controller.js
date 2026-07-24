@@ -37,7 +37,7 @@ export const createNotice = async (req, res) => {
             title,
             content,
             type,
-            enevtDate: type === 'event' ? new Date(eventDate) : undefined,
+            eventDate: type === 'event' ? new Date(eventDate) : undefined,
             university: req.user.university._id,
             postedBy: req.user._id,
             attachmentUrl: attachmentUrl || undefined,
@@ -105,7 +105,8 @@ export const deleteNotice = async(req,res)=>{
         }
         // make sure admin belong to same uni]
 
-        if(notice.university.toString()!==req.user.university._id.toString()){
+        const adminUniId = req.user.university._id || req.user.university;
+        if(notice.university.toString()!==adminUniId.toString()){
              return res.status(403).json({ success: false, message: 'Not authorized to delete this notice' });
         }
 

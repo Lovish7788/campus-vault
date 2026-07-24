@@ -1,4 +1,5 @@
 import Resource from "../models/resource.model.js"; // Fixed: Added explicit .js extension
+import User from "../models/user.model.js";
 import { uploadToCloudinary } from "../utils/cloudinary.utils.js"; // Fixed: Added explicit .js extension
 
 // 1. UPLOAD RESOURCE (NOTES , PAPER , SYLLABUS , RECORDED LECTURE)
@@ -27,6 +28,12 @@ export const uploadResource = async (req, res) => {
                 message: 'Failed to upload to Cloudinary'
             });
         }
+        if (!req.user.university) {
+            return res.status(400).json({
+                success: false,
+                message: "Your user account does not have a valid university association. Please register a new account or log out and log back in."
+            });
+        }
 
         const isUniversityAdmin = req.user.role === 'university';
 
@@ -37,7 +44,7 @@ export const uploadResource = async (req, res) => {
             type,
             fileUrl: cloudinaryResponse.secure_url,
             uploader: req.user._id, // Fixed: Standardized to _id
-            university: req.user.university, // Fixed: Directly reference the attached university value
+            university: req.user.university._id || req.user.university, // Fixed: Safely extract ID if populated or fallback
             course,
             department,
             semester,
@@ -47,10 +54,18 @@ export const uploadResource = async (req, res) => {
         });
         console.log(newResource);
 
+        // Gamification: Award 10 VaultCoins to uploader
+        const uploaderUser = await User.findById(req.user._id);
+        if (uploaderUser) {
+            uploaderUser.coins = (uploaderUser.coins || 0) + 10;
+            await uploaderUser.save();
+            req.user.coins = uploaderUser.coins;
+        }
 
         return res.status(201).json({
             success: true,
             message: isUniversityAdmin ? 'Official resource uploaded successfully!' : 'Resource uploaded and pending moderation approval.',
+            updatedCoins: req.user.coins,
             data: newResource
         });
 
@@ -65,7 +80,7 @@ export const getApprovedResources = async (req, res) => {
         const { search, type, department, course, semester, minPrice, maxPrice } = req.query;
 
         const query = {
-            university: req.user.university, // Fixed: Direct reference match
+            university: req.user.university._id || req.user.university,
             status: 'approved'
         };
 
@@ -111,7 +126,7 @@ export const getApprovedResources = async (req, res) => {
 export const getPendingResources = async (req, res) => {
     try {
         const resources = await Resource.find({
-            university: req.user.university, // Fixed: Direct reference match
+            university: req.user.university._id || req.user.university,
             status: 'pending'
         }).populate("uploader", "name email");
 
@@ -141,7 +156,8 @@ export const moderateResource = async (req, res) => {
         }
 
         // Validate admin belongs to the same university as the resource
-        if (resource.university.toString() !== req.user.university.toString()) {
+        const adminUniId = req.user.university._id || req.user.university;
+        if (resource.university.toString() !== adminUniId.toString()) {
             return res.status(403).json({ success: false, message: 'Not authorized to moderate this resource' });
         }
 
@@ -203,6 +219,37 @@ export const addReview = async (req, res) => {
             data: resource
         });
 
+    } catch (error) {
+        return res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+export const downloadResource = async (req, res) => {
+    try {
+        const { resourceId } = req.params;
+        const resource = await Resource.findById(resourceId);
+        if (!resource) {
+            return res.status(404).json({ success: false, message: 'Resource not found' });
+        }
+
+        // Increment downloads count
+        resource.downloadsCount = (resource.downloadsCount || 0) + 1;
+        await resource.save();
+
+        // Award 10 VaultCoins to the creator if it's downloaded by a classmate
+        if (resource.uploader.toString() !== req.user._id.toString()) {
+            const uploaderUser = await User.findById(resource.uploader);
+            if (uploaderUser) {
+                uploaderUser.coins = (uploaderUser.coins || 0) + 10;
+                await uploaderUser.save();
+            }
+        }
+
+        return res.status(200).json({
+            success: true,
+            downloadsCount: resource.downloadsCount,
+            message: "Download recorded!"
+        });
     } catch (error) {
         return res.status(500).json({ success: false, message: error.message });
     }

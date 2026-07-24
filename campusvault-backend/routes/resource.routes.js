@@ -6,7 +6,8 @@ import {
     getApprovedResources,
     getPendingResources,
     moderateResource,
-    addReview
+    addReview,
+    downloadResource
 } from '../controllers/resource.controller.js';
 
 const resourceRouter = express.Router();
@@ -25,5 +26,8 @@ resourceRouter.put('/moderate/:resourceId', protect, restrictTo('university'), m
 
 // 5. Review
 resourceRouter.post('/review/:resourceId', protect, addReview);
+
+// 6. Download (Record stats + award uploader coins)
+resourceRouter.post('/download/:resourceId', protect, downloadResource);
 
 export default resourceRouter;

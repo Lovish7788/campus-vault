@@ -1,5 +1,7 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { getApprovedResources } from "../api/resources";
 
 // Small ring of "punch holes" — CampusVault's signature motif, standing in
 // for loose-leaf notebook paper. Positioned around a circle of given radius.
@@ -28,26 +30,7 @@ function HoleRing({ radius = 130, count = 10, color = "bg-brand-200" }) {
   );
 }
 
-const RESOURCES = [
-  {
-    tag: "CSE304 · Notes",
-    title: "Operating Systems — Unit 1-5 Notes",
-    meta: "Free · 4.9",
-    color: "bg-brand-500",
-  },
-  {
-    tag: "ECO101 · Book",
-    title: "Principles of Microeconomics, 6th Ed.",
-    meta: "₹350 · 4.7",
-    color: "bg-accent-pink",
-  },
-  {
-    tag: "PHY210 · PYQs",
-    title: "Previous Year Papers, 2019-2024",
-    meta: "Free · 5.0",
-    color: "bg-ink",
-  },
-];
+
 
 const FEATURES = [
   {
@@ -68,6 +51,30 @@ const FEATURES = [
 ];
 
 export default function Landing() {
+  const { user } = useAuth();
+  const [resources, setResources] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let ignore = false;
+    getApprovedResources()
+      .then(({ data }) => {
+        if (!ignore) {
+          setResources((data?.data || []).slice(0, 3));
+        }
+      })
+      .catch((err) => {
+        console.warn("Failed to load approved resources on landing", err);
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
   return (
     <div className="overflow-hidden font-body text-ink">
       {/* Top nav */}
@@ -84,15 +91,26 @@ export default function Landing() {
           <a href="#contributors" className="hover:text-ink">Become a contributor</a>
         </nav>
         <div className="flex items-center gap-3">
-          <Link to="/login" className="text-sm font-medium text-ink/70 hover:text-ink">
-            Log in
-          </Link>
-          <Link
-            to="/register"
-            className="px-4 py-2 text-sm font-semibold text-white rounded-full bg-brand-500 hover:bg-brand-600"
-          >
-            Sign up free
-          </Link>
+          {user ? (
+            <Link
+              to="/app"
+              className="px-5 py-2 text-sm font-semibold text-white rounded-full bg-brand-500 hover:bg-brand-600 shadow-md shadow-brand-500/10"
+            >
+              Go to Dashboard →
+            </Link>
+          ) : (
+            <>
+              <Link to="/login" className="text-sm font-medium text-ink/70 hover:text-ink">
+                Log in
+              </Link>
+              <Link
+                to="/register"
+                className="px-4 py-2 text-sm font-semibold text-white rounded-full bg-brand-500 hover:bg-brand-600"
+              >
+                Sign up free
+              </Link>
+            </>
+          )}
         </div>
       </header>
 
@@ -159,21 +177,51 @@ export default function Landing() {
         <p className="mt-2 text-sm text-center text-ink/50">
           What students on CampusVault are downloading this week
         </p>
-        <div className="grid gap-6 mt-10 md:grid-cols-3">
-          {RESOURCES.map((r) => (
-            <div
-              key={r.title}
-              className="p-5 transition bg-white border border-gray-100 shadow-sm rounded-2xl hover:shadow-md"
-            >
-              <div className={`h-28 rounded-xl ${r.color} mb-4`} />
-              <p className="font-mono text-[11px] text-brand-600">{r.tag}</p>
-              <h3 className="mt-1 text-base font-semibold leading-snug">
-                {r.title}
-              </h3>
-              <p className="mt-2 text-sm text-ink/50">{r.meta}</p>
-            </div>
-          ))}
-        </div>
+
+        {loading ? (
+          <div className="flex justify-center mt-10">
+            <div className="w-8 h-8 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin" />
+          </div>
+        ) : resources.length === 0 ? (
+          <p className="mt-10 text-sm text-center text-ink/40">No study materials published yet on campus.</p>
+        ) : (
+          <div className="grid gap-6 mt-10 md:grid-cols-3">
+            {resources.map((r) => {
+              const isFree = !r.price || r.price === 0;
+              const typeEmoji = r.type === "note" ? "📝" : r.type === "paper" ? "📄" : r.type === "syllabus" ? "📋" : "📚";
+              const gradient = r.type === 'paper' ? 'from-rose-400 to-pink-500' : r.type === 'syllabus' ? 'from-slate-700 to-slate-800' : 'from-indigo-500 to-indigo-600';
+              return (
+                <div
+                  key={r._id}
+                  className="p-5 transition bg-white border border-slate-100 shadow-xs hover:shadow-md rounded-3xl flex flex-col justify-between h-full hover:-translate-y-1 duration-300"
+                >
+                  <div>
+                    <div className={`h-28 rounded-2xl bg-gradient-to-br ${gradient} mb-4 flex items-center justify-center`}>
+                      <span className="text-3xl select-none">{typeEmoji}</span>
+                    </div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-brand-600">
+                      {r.course} · {r.type?.replace("_", " ")}
+                    </p>
+                    <h3 className="mt-1 text-sm font-bold leading-snug text-slate-800 line-clamp-2">
+                      {r.title}
+                    </h3>
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-slate-50 flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-900 bg-slate-50 px-2.5 py-0.5 rounded-full">
+                      {isFree ? "Free" : `₹${r.price}`}
+                    </span>
+                    <Link
+                      to={user ? `/app/resources/${r._id}` : "/login"}
+                      className="px-4 py-1.5 text-xs font-bold text-white rounded-full bg-indigo-600 hover:bg-indigo-700 transition"
+                    >
+                      Unlock
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* Feature pills */}

@@ -27,10 +27,14 @@ app.use(express.json());
 app.use('/api/auth', authRouter);
 app.use('/api/university', universityRouter);
 app.use('/api/resource', resourceRouter);
-app.use('/api/marketplace', marketplaceRouter)
-app.use('/api/lostfound', lostfoundRouter)
-app.use('/api/notice', noticeRouter)
-app.use('/api/payment', paymentRouter)
+app.use('/api/resources', resourceRouter); // Support plural
+app.use('/api/marketplace', marketplaceRouter);
+app.use('/api/marketplaces', marketplaceRouter); // Support plural
+app.use('/api/lostfound', lostfoundRouter);
+app.use('/api/notice', noticeRouter);
+app.use('/api/notices', noticeRouter); // Support plural
+app.use('/api/payment', paymentRouter);
+app.use('/api/payments', paymentRouter); // Support plural
 app.use('/api/dashboard', dashboardRouter);
 // root route
 app.get('/', (req, res) => {

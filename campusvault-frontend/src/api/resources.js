@@ -130,3 +130,10 @@ export const reviewResource = (id, payload) => {
   }
   return api.post(`/resources/review/${id}`, payload);
 };
+
+export const downloadResource = (id) => {
+  if (isDemoMode()) {
+    return mockResponse({ success: true, message: "Download recorded!" });
+  }
+  return api.post(`/resources/download/${id}`);
+};

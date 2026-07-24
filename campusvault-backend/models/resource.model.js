@@ -4,10 +4,10 @@ const resourceSchema = new mongoose.Schema(
   {
     title: { type: String, required: true },
     description: { type: String },
-    type: { 
-      type: String, 
-      enum: ['notes', 'paper', 'syllabus', 'recorded_lecture, note'], 
-      required: true 
+    type: {
+      type: String,
+      enum: ['notes', 'paper', 'syllabus', 'recorded_lecture', 'note'],
+      required: true
     },
     fileUrl: { type: String, required: true }, // Cloudinary or mock upload URL
     uploader: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
@@ -17,10 +17,10 @@ const resourceSchema = new mongoose.Schema(
     semester: { type: Number, required: true },
     price: { type: Number, default: 0 }, // 0 means free sharing, >0 means paid
     isOfficial: { type: Boolean, default: false }, // true if uploaded by University Admin
-    status: { 
-      type: String, 
-      enum: ['pending', 'approved', 'rejected'], 
-      default: 'pending' 
+    status: {
+      type: String,
+      enum: ['pending', 'approved', 'rejected'],
+      default: 'pending'
     },
     downloadsCount: { type: Number, default: 0 },
     ratings: [
@@ -37,7 +37,7 @@ const resourceSchema = new mongoose.Schema(
 );
 
 // Method to calculate average rating automatically
-resourceSchema.methods.calculateAverageRating = function() {
+resourceSchema.methods.calculateAverageRating = function () {
   if (this.ratings.length === 0) {
     this.averageRating = 0;
   } else {

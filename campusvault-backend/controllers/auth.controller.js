@@ -162,4 +162,26 @@ const loginUser = async (req,res)=>{
 }
 
 
-export { registerUser ,loginUser};
+const getMe = async (req, res) => {
+    try {
+        const user = await User.findById(req.user._id).populate('university');
+        if (!user) {
+            return res.status(404).json({ success: false, message: 'User not found' });
+        }
+        return res.status(200).json({
+            success: true,
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role,
+                university: user.university,
+                coins: user.coins
+            }
+        });
+    } catch (error) {
+        return res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+export { registerUser ,loginUser, getMe};

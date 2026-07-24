@@ -124,6 +124,7 @@ export const verifyPayment = async (req, res) => {
             success: true,
             message: 'Payment verified and transaction recorded successfully!',
             coinsAwarded: 50,
+            updatedCoins: buyerUser ? buyerUser.coins : req.user.coins,
             transaction
         });
     } catch (error) {

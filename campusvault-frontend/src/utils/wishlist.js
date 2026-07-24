@@ -8,7 +8,7 @@ const KEY = "cv_wishlist_ids";
 
 export function getWishlistIds() {
   try {
-    return new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
+    return new Set(JSON.parse(sessionStorage.getItem(KEY) || "[]"));
   } catch {
     return new Set();
   }
@@ -17,6 +17,6 @@ export function getWishlistIds() {
 export function toggleWishlistId(id) {
   const ids = getWishlistIds();
   ids.has(id) ? ids.delete(id) : ids.add(id);
-  localStorage.setItem(KEY, JSON.stringify([...ids]));
+  sessionStorage.setItem(KEY, JSON.stringify([...ids]));
   return ids;
 }

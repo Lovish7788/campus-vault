@@ -4,9 +4,15 @@ import { useAuth } from "../context/AuthContext";
 import { getUniversities } from "../api/university";
 
 export default function Register() {
-  const { register, loading, error } = useAuth();
+  const { register, loading, error, user } = useAuth();
   const navigate = useNavigate();
   const [universities, setUniversities] = useState([]);
+
+  useEffect(() => {
+    if (user) {
+      navigate("/app");
+    }
+  }, [user, navigate]);
   const [form, setForm] = useState({
     name: "",
     email: "",
